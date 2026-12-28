@@ -48,6 +48,15 @@ only what was added, and with the mask's Invert it gave the whole photo. Such ma
 first component, on every process. It landed in place as a bug fix: intersecting with nothing is not
 a look anyone chose.
 
+**8-bit output dithering** (issue #3509): 8-bit output, the display preview and 8-bit exports, on
+the CPU (`finish::enc`) and the GPU (`finish.wgsl`), is quantized with an 8×8 ordered Bayer dither
+instead of round-to-nearest, so smooth gradients no longer band. Each 8-bit sample moves by at most
+one level and the mean is kept; 0, 255 and exact 8-bit levels are unchanged, and 16-bit and float
+output is unchanged. It landed in place, on every process, in 56d1cc28, without a note here; this
+records it. Over the V1 / V2 golden fixture (`tests_light`, 324 renders) about 14 % of the 8-bit RGB
+samples change, by one level each, and no 16-bit or float sample does. The fixture's hashes were
+re-recorded for it.
+
 **Lettering under Highlights and Shadows** (V8) no longer grows blocks of the wrong tone. V2's base
 is the edge-aware filter of a separable median alone. Dark lettering on a bright panel (a bus
 number, a sign) has strokes and gaps about as wide as the median's radius, so each row and column
